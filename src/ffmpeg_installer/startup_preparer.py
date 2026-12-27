@@ -1,4 +1,4 @@
-"""FFmpegStartupCheck, making FFmpeg available at start."""
+"""FFmpegStartupPreparer, making FFmpeg available at start."""
 
 import sys
 from typing import ClassVar
@@ -11,7 +11,7 @@ from .probes import TorchCodecProbe
 from .startup_messages import StartupMessages
 
 
-class FFmpegStartupCheck:
+class FFmpegStartupPreparer:
     """
     Makes FFmpeg available when the application starts, before the libraries looking for it are imported.
 
@@ -33,7 +33,7 @@ class FFmpegStartupCheck:
         is_interactive: bool,
     ) -> None:
         """
-        Combine the parts of the check; ``of_current_process`` gives the usual ones.
+        Combine the parts of the preparation; ``of_current_process`` gives the usual ones.
 
         Parameters
         ----------
@@ -65,9 +65,9 @@ class FFmpegStartupCheck:
         probe: FFmpegProbe | None = None,
         installation: FFmpegInstallation | None = None,
         downloader: FFmpegDownloader | None = None,
-    ) -> "FFmpegStartupCheck":
+    ) -> "FFmpegStartupPreparer":
         """
-        Check for the system and terminal of this process.
+        Prepare for the system and terminal of this process.
 
         Parameters
         ----------
@@ -82,8 +82,8 @@ class FFmpegStartupCheck:
 
         Returns
         -------
-        FFmpegStartupCheck
-            Check asking in the terminal when standard input is one.
+        FFmpegStartupPreparer
+            Preparer asking in the terminal when standard input is one.
         """
         return cls(
             messages,

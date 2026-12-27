@@ -6,8 +6,8 @@ from .installation import FFmpegInstallation
 from .operating_system import OperatingSystem
 from .probe import FFmpegProbe
 from .probes import ExecutableProbe, TorchCodecProbe
-from .startup_check import FFmpegStartupCheck
 from .startup_messages import StartupMessages
+from .startup_preparer import FFmpegStartupPreparer
 
 __all__ = [
     "ExecutableProbe",
@@ -15,7 +15,7 @@ __all__ = [
     "FFmpegDownloader",
     "FFmpegInstallation",
     "FFmpegProbe",
-    "FFmpegStartupCheck",
+    "FFmpegStartupPreparer",
     "OperatingSystem",
     "StartupMessages",
     "TorchCodecProbe",

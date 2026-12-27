@@ -22,17 +22,17 @@ pip install git+https://github.com/ry-yoshida-dev/FFmpegInstaller.git
 
 ## Usage
 
-Run the check before importing torchcodec, or anything that imports it:
+Run the preparation before importing torchcodec, or anything that imports it:
 
 ```python
-from ffmpeg_installer import FFmpegStartupCheck, StartupMessages
+from ffmpeg_installer import FFmpegStartupPreparer, StartupMessages
 
 messages = StartupMessages(
     application_name="Example App",
     download_request='Start Example App with "example --download-ffmpeg"',
     missing_consequence="videos cannot be opened",
 )
-FFmpegStartupCheck.of_current_process(messages).run(is_download_requested=False)
+FFmpegStartupPreparer.of_current_process(messages).run(is_download_requested=False)
 
 import torchcodec  # finds the downloaded build on Windows
 ```
@@ -42,9 +42,9 @@ Pass `is_download_requested=True` when the user asks for the download, such as w
 For an application running the `ffmpeg` command, with its own folder:
 
 ```python
-from ffmpeg_installer import ExecutableProbe, FFmpegInstallation, FFmpegStartupCheck
+from ffmpeg_installer import ExecutableProbe, FFmpegInstallation, FFmpegStartupPreparer
 
-FFmpegStartupCheck.of_current_process(
+FFmpegStartupPreparer.of_current_process(
     messages, probe=ExecutableProbe(), installation=FFmpegInstallation.of_user("example-app")
 ).run()
 ```

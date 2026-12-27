@@ -9,7 +9,7 @@ from ffmpeg_installer import (
     FFmpegDownloader,
     FFmpegInstallation,
     FFmpegProbe,
-    FFmpegStartupCheck,
+    FFmpegStartupPreparer,
     OperatingSystem,
     StartupMessages,
 )
@@ -61,28 +61,28 @@ def restore_search_path(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PATH", os.environ.get("PATH", ""))
 
 
-class TestFFmpegStartupCheck:
+class TestFFmpegStartupPreparer:
     """
     A downloaded build is used without probing, and a missing FFmpeg is offered only on Windows in a terminal.
 
     A declined download is not offered again until requested.
     """
 
-    def check(
+    def preparer(
         self,
         installation: FFmpegInstallation,
         probe: FixedProbe,
         downloader: RecordingDownloader,
         operating_system: OperatingSystem = OperatingSystem.WINDOWS,
         is_interactive: bool = True,
-    ) -> FFmpegStartupCheck:
-        return FFmpegStartupCheck(MESSAGES, installation, downloader, probe, operating_system, is_interactive)
+    ) -> FFmpegStartupPreparer:
+        return FFmpegStartupPreparer(MESSAGES, installation, downloader, probe, operating_system, is_interactive)
 
     def test_downloaded_build_is_put_first_on_the_search_path(self, installation: FFmpegInstallation) -> None:
         installation.bin_directory.mkdir(parents=True)
         (installation.bin_directory / FFmpegInstallation.EXECUTABLE_NAME).touch()
         probe: FixedProbe = FixedProbe([])
-        self.check(installation, probe, RecordingDownloader()).run()
+        self.preparer(installation, probe, RecordingDownloader()).run()
         assert os.environ["PATH"].split(os.pathsep)[0] == str(installation.bin_directory)
         assert probe.call_count == 0
 
@@ -91,7 +91,7 @@ class TestFFmpegStartupCheck:
     ) -> None:
         monkeypatch.setattr("builtins.input", self.refuse_question)
         downloader: RecordingDownloader = RecordingDownloader()
-        self.check(installation, FixedProbe([True]), downloader).run()
+        self.preparer(installation, FixedProbe([True]), downloader).run()
         assert downloader.call_count == 0
 
     def test_offer_describes_the_build_and_the_consequence(
@@ -99,7 +99,7 @@ class TestFFmpegStartupCheck:
     ) -> None:
         monkeypatch.setattr("builtins.input", self.decline_question)
         downloader: RecordingDownloader = RecordingDownloader()
-        self.check(installation, FixedProbe([False]), downloader).run()
+        self.preparer(installation, FixedProbe([False]), downloader).run()
         output: str = capsys.readouterr().out
         assert MESSAGES.missing_consequence in output
         assert downloader.build.version in output
@@ -111,7 +111,7 @@ class TestFFmpegStartupCheck:
     ) -> None:
         monkeypatch.setattr("builtins.input", self.accept_question)
         downloader: RecordingDownloader = RecordingDownloader()
-        self.check(installation, FixedProbe([False, True]), downloader).run()
+        self.preparer(installation, FixedProbe([False, True]), downloader).run()
         assert downloader.call_count == 1
         assert installation.is_installed
         assert "FFmpeg is ready." in capsys.readouterr().out
@@ -120,7 +120,7 @@ class TestFFmpegStartupCheck:
         self, installation: FFmpegInstallation, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
         monkeypatch.setattr("builtins.input", self.accept_question)
-        self.check(installation, FixedProbe([False, False]), RecordingDownloader()).run()
+        self.preparer(installation, FixedProbe([False, False]), RecordingDownloader()).run()
         assert "cannot be loaded" in capsys.readouterr().out
 
     def test_declined_download_is_not_offered_again(
@@ -128,17 +128,17 @@ class TestFFmpegStartupCheck:
     ) -> None:
         monkeypatch.setattr("builtins.input", self.decline_question)
         downloader: RecordingDownloader = RecordingDownloader()
-        self.check(installation, FixedProbe([False]), downloader).run()
+        self.preparer(installation, FixedProbe([False]), downloader).run()
         assert installation.is_declined
         monkeypatch.setattr("builtins.input", self.refuse_question)
-        self.check(installation, FixedProbe([False]), downloader).run()
+        self.preparer(installation, FixedProbe([False]), downloader).run()
         assert downloader.call_count == 0
         assert "--download-ffmpeg" in capsys.readouterr().out
 
     def test_requested_download_follows_a_decline(self, installation: FFmpegInstallation) -> None:
         installation.remember_declined()
         downloader: RecordingDownloader = RecordingDownloader()
-        self.check(installation, FixedProbe([True]), downloader).run(is_download_requested=True)
+        self.preparer(installation, FixedProbe([True]), downloader).run(is_download_requested=True)
         assert downloader.call_count == 1
         assert not installation.is_declined
 
@@ -156,7 +156,7 @@ class TestFFmpegStartupCheck:
     ) -> None:
         monkeypatch.setattr("builtins.input", self.refuse_question)
         downloader: RecordingDownloader = RecordingDownloader()
-        self.check(installation, FixedProbe([False]), downloader, operating_system, is_interactive).run()
+        self.preparer(installation, FixedProbe([False]), downloader, operating_system, is_interactive).run()
         assert downloader.call_count == 0
         assert not installation.is_declined
         assert MESSAGES.install_hint(operating_system) in capsys.readouterr().out

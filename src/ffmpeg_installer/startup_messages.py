@@ -1,4 +1,4 @@
-"""StartupMessages, the application-specific wording of the startup check."""
+"""StartupMessages, the application-specific wording of the startup preparation."""
 
 from dataclasses import dataclass
 
@@ -8,7 +8,7 @@ from .operating_system import OperatingSystem
 @dataclass(frozen=True)
 class StartupMessages:
     """
-    Application-specific wording of what ``FFmpegStartupCheck`` prints.
+    Application-specific wording of what ``FFmpegStartupPreparer`` prints.
 
     Parameters
     ----------

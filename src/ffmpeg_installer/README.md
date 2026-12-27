@@ -14,6 +14,6 @@ Makes FFmpeg available when an application starts: uses a downloaded build, chec
 | [installation.py](./installation.py) | `FFmpegInstallation`, the folder of the downloaded build and of a declined download, which puts the build on `PATH`. |
 | [operating_system.py](./operating_system.py) | `OperatingSystem` decides whether FFmpeg is downloaded. |
 | [probe.py](./probe.py) | `FFmpegProbe`, the abstract check of whether the application finds FFmpeg. |
-| [startup_check.py](./startup_check.py) | `FFmpegStartupCheck` uses, checks, offers and downloads FFmpeg at start. |
-| [startup_messages.py](./startup_messages.py) | `StartupMessages`, the application-specific wording of the startup check. |
+| [startup_preparer.py](./startup_preparer.py) | `FFmpegStartupPreparer` uses, checks, offers and downloads FFmpeg at start. |
+| [startup_messages.py](./startup_messages.py) | `StartupMessages`, the application-specific wording of the startup preparation. |
 | [py.typed](./py.typed) | Marker that the package ships type information. |
