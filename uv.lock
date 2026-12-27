@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-13T09:07:00.922413Z"
+exclude-newer = "2026-12-20T23:44:29.050675Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -97,7 +97,7 @@ wheels = [
 
 [[package]]
 name = "ffmpeg-installer"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "." }
 
 [package.dev-dependencies]
