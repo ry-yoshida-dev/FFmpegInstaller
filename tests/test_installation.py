@@ -50,6 +50,21 @@ class TestFFmpegInstallation:
         assert installation.is_installed
         assert not installation.is_declined
 
+    def test_declining_twice_in_a_new_application_folder_is_remembered(self, tmp_path: Path) -> None:
+        installation: FFmpegInstallation = FFmpegInstallation(tmp_path / "application" / "ffmpeg")
+        assert not installation.is_declined
+        installation.remember_declined()
+        installation.remember_declined()
+        assert installation.is_declined
+
+    def test_install_creates_the_application_folder(self, tmp_path: Path) -> None:
+        installation: FFmpegInstallation = FFmpegInstallation(tmp_path / "application" / "ffmpeg")
+        extracted: Path = tmp_path / "extracted"
+        extracted.mkdir()
+        (extracted / FFmpegInstallation.EXECUTABLE_NAME).touch()
+        installation.install(extracted, None)
+        assert installation.is_installed
+
     def test_install_without_executable_is_refused(self, tmp_path: Path, installation: FFmpegInstallation) -> None:
         with pytest.raises(ValueError, match=FFmpegInstallation.EXECUTABLE_NAME):
             installation.install(tmp_path, None)
