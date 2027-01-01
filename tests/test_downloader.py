@@ -67,3 +67,37 @@ class TestFFmpegDownloader:
         with pytest.raises(ValueError, match=FFmpegInstallation.EXECUTABLE_NAME):
             self.downloader_of(tmp_path, content).download(installation, lambda received, total: None)
         assert not installation.is_installed
+
+    def test_only_files_directly_in_bin_are_installed(self, tmp_path: Path, installation: FFmpegInstallation) -> None:
+        content: bytes = archive_of(
+            {
+                f"{BUILD_NAME}/bin/": b"",
+                f"{BUILD_NAME}/bin/{FFmpegInstallation.EXECUTABLE_NAME}": b"exe",
+                f"{BUILD_NAME}/bin/presets/fast.ffpreset": b"preset",
+                f"{BUILD_NAME}/lib/avcodec.lib": b"lib",
+                f"{BUILD_NAME}/README.txt": b"readme",
+                "LICENSE": b"not in the top folder",
+            }
+        )
+        self.downloader_of(tmp_path, content).download(installation, lambda received, total: None)
+        assert [path.name for path in installation.bin_directory.iterdir()] == [FFmpegInstallation.EXECUTABLE_NAME]
+        assert [path.name for path in installation.directory.iterdir()] == ["bin"]
+
+    def test_progress_counts_up_to_the_size_of_the_archive(
+        self, tmp_path: Path, installation: FFmpegInstallation, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        content: bytes = archive_of({f"{BUILD_NAME}/bin/{FFmpegInstallation.EXECUTABLE_NAME}": b"x" * 1000})
+        monkeypatch.setattr(FFmpegDownloader, "CHUNK_BYTES", 500)
+        progress: list[tuple[int, int]] = []
+        self.downloader_of(tmp_path, content).download(
+            installation, lambda received, total: progress.append((received, total))
+        )
+        total: int = len(content)
+        assert progress == [(500, total), (1000, total), (total, total)]
+
+    def test_unreachable_archive_leaves_nothing_behind(self, tmp_path: Path, installation: FFmpegInstallation) -> None:
+        downloader: FFmpegDownloader = self.downloader_of(tmp_path, b"content")
+        (tmp_path / "served.zip").unlink()
+        with pytest.raises(OSError, match=r"served\.zip"):
+            downloader.download(installation, lambda received, total: None)
+        assert list(installation.directory.iterdir()) == []

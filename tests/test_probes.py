@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from ffmpeg_installer import ExecutableProbe
+from ffmpeg_installer import ExecutableProbe, TorchCodecProbe
 
 
 class TestExecutableProbe:
@@ -24,9 +24,37 @@ class TestExecutableProbe:
         assert not ExecutableProbe().is_available()
         assert os.environ["PATH"] == str(tmp_path)
 
+    def test_another_executable_can_be_looked_for(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        executable: Path = tmp_path / ("ffprobe.exe" if sys.platform == "win32" else "ffprobe")
+        executable.touch()
+        executable.chmod(executable.stat().st_mode | stat.S_IXUSR)
+        monkeypatch.setenv("PATH", str(tmp_path))
+        assert ExecutableProbe("ffprobe").is_available()
+        assert not ExecutableProbe().is_available()
+
     def test_empty_name_is_refused(self) -> None:
         with pytest.raises(ValueError, match="empty"):
             _ = ExecutableProbe(" ")
+
+
+class TestTorchCodecProbe:
+    """The FFmpeg version torchcodec reports in a separate process decides the answer."""
+
+    @pytest.mark.parametrize(
+        ("module", "is_available"),
+        [
+            ("ffmpeg_major_version = 9", True),
+            ("ffmpeg_major_version = None", False),
+            ("raise RuntimeError('FFmpeg was not found')", False),
+        ],
+    )
+    def test_answer_follows_the_reported_version(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, module: str, is_available: bool
+    ) -> None:
+        _ = (tmp_path / "torchcodec.py").write_text(module)
+        monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+        assert TorchCodecProbe().is_available() == is_available
+        assert "torchcodec" not in sys.modules
 
 
 class TestImports:
