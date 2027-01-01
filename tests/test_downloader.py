@@ -62,6 +62,12 @@ class TestFFmpegDownloader:
         assert not installation.is_installed
         assert list(installation.directory.iterdir()) == []
 
+    def test_file_that_is_no_archive_is_refused(self, tmp_path: Path, installation: FFmpegInstallation) -> None:
+        downloader: FFmpegDownloader = self.downloader_of(tmp_path, b"no archive")
+        with pytest.raises(ValueError, match="ZIP"):
+            downloader.download(installation, lambda _received, _total: None)
+        assert list(installation.directory.iterdir()) == []
+
     def test_archive_without_executable_is_refused(self, tmp_path: Path, installation: FFmpegInstallation) -> None:
         content: bytes = archive_of({f"{BUILD_NAME}/bin/avcodec-62.dll": b"dll"})
         with pytest.raises(ValueError, match=FFmpegInstallation.EXECUTABLE_NAME):

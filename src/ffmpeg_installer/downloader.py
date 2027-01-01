@@ -61,7 +61,7 @@ class FFmpegDownloader:
         Raises
         ------
         ValueError
-            If the archive does not match its SHA-256 or holds no FFmpeg executable.
+            If the archive does not match its SHA-256, is no ZIP archive or holds no FFmpeg executable.
         OSError
             If the archive cannot be downloaded or written.
         """
@@ -73,6 +73,8 @@ class FFmpegDownloader:
             shutil.rmtree(staging, ignore_errors=True)
             license_file: Path | None = self._extract(archive, staging)
             installation.install(staging / FFmpegInstallation.BIN_DIRECTORY_NAME, license_file)
+        except zipfile.BadZipFile as error:
+            raise ValueError("The downloaded FFmpeg is no ZIP archive.") from error
         finally:
             archive.unlink(missing_ok=True)
             shutil.rmtree(staging, ignore_errors=True)
